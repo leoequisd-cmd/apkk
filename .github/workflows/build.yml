@@ -7,7 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -29,6 +29,18 @@ jobs:
         run: |
           pip install --upgrade pip
           pip install buildozer cython==0.29.37 virtualenv setuptools
+
+      - name: Primer intento (solo descarga el SDK y NDK)
+        run: buildozer -v android debug || true
+
+      - name: Aceptar licencias de Android
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          mkdir -p "$SDK/licenses"
+          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n8933bad161af4178b1185d1a37fbf41ea5269c55\nd56f5187479451eabf01fb78af6dfcb131a6481e\n" > "$SDK/licenses/android-sdk-license"
+          SDKM=$(find "$HOME/.buildozer" -name sdkmanager -type f | head -1)
+          echo "sdkmanager en: $SDKM"
+          yes | "$SDKM" --sdk_root="$SDK" --licenses || true
 
       - name: Compilar APK
         run: buildozer -v android debug
